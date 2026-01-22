@@ -55,7 +55,7 @@ const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({ onVerify, onSuccess
 
       const lineCount = difficulty === CaptchaDifficulty.EASY ? 4 : difficulty === CaptchaDifficulty.HARD ? 15 : 8;
       for (let i = 0; i < lineCount; i++) {
-        ctx.strokeStyle = `rgba(255, 255, 255, ${Math.random() * 0.4})`;
+        ctx.strokeStyle = `rgba(139, 92, 246, ${Math.random() * 0.4})`;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(0, Math.random() * height);
@@ -76,7 +76,7 @@ const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({ onVerify, onSuccess
         ctx.save();
         ctx.translate(x, y);
         ctx.rotate(angle);
-        ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+        ctx.fillStyle = 'rgba(139, 92, 246, 0.3)';
         ctx.fillText(captchaText[i], 2, 2);
         ctx.fillStyle = '#ffffff';
         ctx.fillText(captchaText[i], 0, 0);
@@ -85,7 +85,7 @@ const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({ onVerify, onSuccess
 
       const dotCount = difficulty === CaptchaDifficulty.EASY ? 20 : difficulty === CaptchaDifficulty.HARD ? 80 : 40;
       for (let i = 0; i < dotCount; i++) {
-        ctx.fillStyle = Math.random() > 0.5 ? '#3f3f46' : '#ffffff33';
+        ctx.fillStyle = Math.random() > 0.5 ? '#3f3f46' : '#8b5cf633';
         ctx.beginPath();
         ctx.arc(Math.random() * width, Math.random() * height, 0.8, 0, Math.PI * 2);
         ctx.fill();
@@ -154,7 +154,7 @@ const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({ onVerify, onSuccess
           ref={canvasRef}
           width={360}
           height={100}
-          className={`w-full h-24 rounded bg-zinc-900 border border-zinc-800 transition-all duration-300 ${isShaking ? 'border-red-500/50' : isSuccessFlash ? 'border-green-500/50 scale-[1.01]' : 'group-hover:border-white/30'
+          className={`w-full h-24 rounded bg-zinc-900 border border-zinc-800 transition-all duration-300 ${isShaking ? 'border-red-500/50' : isSuccessFlash ? 'border-green-500/50 scale-[1.01]' : 'group-hover:border-purple-500/30'
             }`}
         />
         <div className="mt-2 flex justify-between items-center px-1">
@@ -170,7 +170,7 @@ const CaptchaChallenge: React.FC<CaptchaChallengeProps> = ({ onVerify, onSuccess
             value={userInput}
             onChange={(e) => setUserInput(e.target.value)}
             placeholder="Validate Hash..."
-            className={`w-full bg-zinc-900 border rounded-lg px-4 py-3 text-center text-xl font-bold tracking-[0.3em] text-white placeholder:text-zinc-700 focus:outline-none focus:ring-1 focus:ring-white/50 transition-all ${error ? 'border-red-500 text-red-400' : isSuccessFlash ? 'border-green-500' : 'border-zinc-800'
+            className={`w-full bg-zinc-900 border rounded-lg px-4 py-3 text-center text-xl font-bold tracking-[0.3em] text-white placeholder:text-zinc-700 focus:outline-none focus:ring-1 focus:ring-purple-500/50 transition-all ${error ? 'border-red-500 text-red-400' : isSuccessFlash ? 'border-green-500' : 'border-zinc-800'
               }`}
             autoFocus
             autoComplete="off"

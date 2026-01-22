@@ -7,8 +7,6 @@ const IDLE_REWARD_RATE = 0.000012; // SOL per 1.5 seconds (offline)
 const TAB_MINING_REWARD = 0.000012;
 const TAB_MINING_INTERVAL = 1500; // 1.5 seconds
 
-const TREASURY_WALLET = "SysTreasury7777777777777777777777777777777";
-
 const REWARDS = {
   [CaptchaDifficulty.EASY]: 0.002,
   [CaptchaDifficulty.MEDIUM]: 0.005,
@@ -180,23 +178,78 @@ export const useMiner = (initialConfig: MinerConfig) => {
     });
   }, [isTabMining]);
 
-  const requestWithdrawal = useCallback(async () => {
-    if (stats.pendingSOL < 0.15) return;
+  const requestWithdrawal = useCallback(async (): Promise<{ success: boolean; error?: string; txHash?: string }> => {
+    if (stats.pendingSOL < 0.15) {
+      return { success: false, error: 'Minimum withdrawal is 0.15 SOL' };
+    }
 
-    // Simulate automated blockchain broadcast
-    const txHash = Array.from({ length: 32 }, () => Math.floor(Math.random() * 16).toString(16)).join('');
+    if (!initialConfig.payoutAddress) {
+      return { success: false, error: 'No payout address configured' };
+    }
 
-    const newPayout: PayoutRecord = {
+    const amountToWithdraw = stats.pendingSOL;
+
+    // Create pending payout record
+    const pendingPayout: PayoutRecord = {
       id: Math.random().toString(36).substr(2, 9),
       timestamp: Date.now(),
-      amountSOL: stats.pendingSOL,
-      status: 'completed',
-      txHash: `tx_${txHash}`,
-      address: initialConfig.payoutAddress || 'User Default'
+      amountSOL: amountToWithdraw,
+      status: 'pending',
+      txHash: '',
+      address: initialConfig.payoutAddress
     };
 
-    setHistory(prev => [newPayout, ...prev]);
-    setStats(prev => ({ ...prev, pendingSOL: 0, pendingXMR: 0 }));
+    setHistory(prev => [pendingPayout, ...prev]);
+
+    try {
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3001';
+
+      const response = await fetch(`${apiUrl}/api/withdraw`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          recipientAddress: initialConfig.payoutAddress,
+          amountSOL: amountToWithdraw,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        // Update payout record to failed
+        setHistory(prev => prev.map(p =>
+          p.id === pendingPayout.id
+            ? { ...p, status: 'failed' as const }
+            : p
+        ));
+        return { success: false, error: data.error || 'Withdrawal failed' };
+      }
+
+      // Update payout record with real transaction hash
+      setHistory(prev => prev.map(p =>
+        p.id === pendingPayout.id
+          ? { ...p, status: 'completed' as const, txHash: data.txHash }
+          : p
+      ));
+
+      // Reset pending balance only on success
+      setStats(prev => ({ ...prev, pendingSOL: 0, pendingXMR: 0 }));
+
+      return { success: true, txHash: data.txHash };
+    } catch (error) {
+      console.error('Withdrawal error:', error);
+
+      // Update payout record to failed
+      setHistory(prev => prev.map(p =>
+        p.id === pendingPayout.id
+          ? { ...p, status: 'failed' as const }
+          : p
+      ));
+
+      return { success: false, error: 'Network error. Please try again.' };
+    }
   }, [stats.pendingSOL, initialConfig.payoutAddress]);
 
   const toggleMining = useCallback(() => {

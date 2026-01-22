@@ -15,7 +15,7 @@ interface DashboardProps {
   onConfigChange: (config: MinerConfig) => void;
   onVerify: (solution: string, expected: string) => Promise<{ success: boolean; error?: string }>;
   onSuccess: (difficulty: CaptchaDifficulty) => void;
-  onRequestWithdrawal: () => Promise<void>;
+  onRequestWithdrawal: () => Promise<{ success: boolean; error?: string; txHash?: string }>;
 }
 
 const Dashboard: React.FC<DashboardProps> = ({

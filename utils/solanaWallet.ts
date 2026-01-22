@@ -121,10 +121,11 @@ export function restoreWalletFromPrivateKey(privateKeyBase58: string): WalletDat
 }
 
 /**
- * Gets the SOL balance of a wallet (mainnet)
+ * Gets the SOL balance of a wallet (mainnet via Helius)
  */
 export async function getWalletBalance(publicKey: string): Promise<number> {
-    const connection = new Connection('https://api.mainnet-beta.solana.com', 'confirmed');
+    const rpcUrl = import.meta.env.VITE_HELIUS_RPC_URL || 'https://api.mainnet-beta.solana.com';
+    const connection = new Connection(rpcUrl, 'confirmed');
     const pubKey = new PublicKey(publicKey);
     const balance = await connection.getBalance(pubKey);
     return balance / LAMPORTS_PER_SOL;
